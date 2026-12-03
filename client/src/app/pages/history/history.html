@@ -1,0 +1,37 @@
+<h1>My reels</h1>
+<p class="lead">Everything you've generated. Files are stored in the project's <code>data/</code> folder.</p>
+
+@if (error(); as msg) {
+  <div class="notice bad">{{ msg }}</div>
+}
+
+@if (reels(); as list) {
+  @if (list.length === 0) {
+    <div class="card empty">
+      <p>No reels yet.</p>
+      <a class="btn primary" routerLink="/">Create your first reel</a>
+    </div>
+  } @else {
+    <div class="grid">
+      @for (r of list; track r.id) {
+        <a class="tile" [routerLink]="['/reels', r.id]">
+          <div class="thumb">
+            @if (api.thumbUrl(r); as src) {
+              <img [src]="src" alt="" loading="lazy" />
+            }
+            <span class="badge" [class]="r.status">{{ r.status }}</span>
+            @if (r.durationSec) {
+              <span class="dur">{{ r.durationSec }}s</span>
+            }
+          </div>
+          <div class="info">
+            <div class="title">{{ label(r) }}</div>
+            <div class="muted small-text">{{ r.createdAt | date: 'MMM d, y, HH:mm' }} · {{ r.options.style }}</div>
+          </div>
+        </a>
+      }
+    </div>
+  }
+} @else if (!error()) {
+  <p class="muted">Loading…</p>
+}

@@ -1,0 +1,56 @@
+@let d = draft();
+
+<div class="card">
+  <h2>Voice</h2>
+  <label class="field">
+    <span>Speaker</span>
+    <select (change)="setVoice($event)" [disabled]="locked()">
+      @for (v of voices(); track v.id) {
+        <option [value]="v.id" [selected]="v.id === d.options.voice">{{ v.label }}</option>
+      }
+    </select>
+  </label>
+
+  <div class="field">
+    <span class="muted small-text">Pace: {{ d.options.voiceSpeed.toFixed(2) }}×</span>
+    <div class="speed">
+      <span class="muted small-text">slower</span>
+      <input
+        type="range"
+        [min]="speed.min"
+        [max]="speed.max"
+        step="0.05"
+        [value]="d.options.voiceSpeed"
+        (input)="setSpeed($event)"
+        [disabled]="locked()"
+      />
+      <span class="muted small-text">faster</span>
+      <button type="button" class="small" (click)="resetSpeed()" [disabled]="locked() || d.options.voiceSpeed === 1">Normal</button>
+    </div>
+  </div>
+
+  <button type="button" (click)="rerecord.emit()" [disabled]="locked() || !reel().videoFile">🎙 Re-record all scenes</button>
+  <p class="muted small-text">Only scenes whose text, voice or pace changed are recorded again when you update the video.</p>
+</div>
+
+<div class="card">
+  <div class="head">
+    <h2>Recordings</h2>
+    <span class="muted small-text">≈ {{ total().toFixed(1) }} s total@if (pending()) { · {{ pending() }} to record}</span>
+  </div>
+  @if (total() > 59.5) {
+    <div class="notice warn">That's over 60 s: the end will be cut. Shorten the script or speed up the voice.</div>
+  }
+  <ol class="rows">
+    @for (r of rows(); track r.key) {
+      <li>
+        <span class="text">{{ r.narration || '(empty)' }}</span>
+        @if (r.seconds !== null) {
+          <span class="len">{{ r.seconds.toFixed(1) }} s</span>
+        } @else {
+          <span class="len todo" title="Recorded when you update the video">≈ {{ r.estimate.toFixed(1) }} s · new</span>
+        }
+      </li>
+    }
+  </ol>
+</div>

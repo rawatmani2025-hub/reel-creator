@@ -1,0 +1,58 @@
+:host { display: block; }
+
+.card + .card { margin-top: 1rem; }
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.scene {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+
+  &:first-of-type { border-top: none; }
+}
+
+.num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--panel-2);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+
+  textarea { min-height: 3.5rem; }
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+
+  .spacer { flex: 1; }
+  button { min-width: 2rem; }
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+
+  .grow { flex: 1; min-width: 14rem; }
+}

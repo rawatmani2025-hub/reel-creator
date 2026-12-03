@@ -1,0 +1,18 @@
+{
+  "name": "reel-creator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Turn a topic, script or prompt into a 9:16 short video (local, free stack).",
+  "scripts": {
+    "setup": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -k -n api,web -c magenta,cyan \"npm --prefix server run dev\" \"npm --prefix client start\"",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "test": "npm --prefix server test && npm --prefix client test -- --watch=false",
+    "doctor": "npm --prefix server run doctor",
+    "smoke": "npm --prefix server run smoke"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

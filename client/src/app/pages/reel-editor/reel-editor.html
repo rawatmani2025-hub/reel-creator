@@ -1,0 +1,158 @@
+@let f = facade;
+
+@if (f.notFound()) {
+  <div class="notice bad">This reel doesn't exist or the server isn't reachable. <a routerLink="/reels">Back to my reels</a></div>
+} @else if (f.reel(); as r) {
+  <div class="layout">
+    <!-- left: preview -->
+    <aside class="preview-col">
+      <div class="phone">
+        @if (f.videoUrl(); as src) {
+          <video [src]="src" controls playsinline preload="metadata"></video>
+        } @else {
+          <div class="placeholder">
+            @if (r.status === 'failed') {
+              <span class="big">⚠</span>
+              <span>Generation failed</span>
+            } @else {
+              <span class="spinner"></span>
+              <span>{{ f.runningStage()?.message ?? 'Waiting to start…' }}</span>
+            }
+          </div>
+        }
+        @if (f.isBusy() && f.videoUrl()) {
+          <div class="overlay"><span class="spinner"></span>{{ f.runningStage()?.message ?? 'Queued…' }}</div>
+        }
+      </div>
+
+      <div class="actions">
+        <a
+          class="btn primary"
+          [class.disabled]="!f.videoUrl() || f.isBusy()"
+          [attr.href]="f.videoUrl() && !f.isBusy() ? f.downloadUrl() : null"
+          download
+        >
+          ⬇ Download MP4
+        </a>
+        <button type="button" (click)="copyCaption()" [disabled]="!r.script">{{ copied() ? 'Copied ✓' : 'Copy caption' }}</button>
+      </div>
+      @if (r.durationSec) {
+        <p class="muted small-text meta">{{ r.durationSec }} s · 1080×1920 · {{ r.options.lengthSec }} s target</p>
+      }
+    </aside>
+
+    <!-- right: steps as tabs + the open step's editor -->
+    <section class="edit-col">
+      <nav class="stepper" aria-label="Edit a step">
+        @for (s of stages; track s.id) {
+          <a
+            [routerLink]="[]"
+            [queryParams]="{ tab: s.id }"
+            replaceUrl
+            [class]="r.stages[s.id].status"
+            [class.active]="activeTab() === s.id"
+            [attr.aria-current]="activeTab() === s.id ? 'page' : null"
+            [title]="r.stages[s.id].message ?? 'Edit ' + s.label"
+          >
+            <span class="dot"></span>{{ s.label }}<span class="edit-icon" aria-hidden="true">✎</span>
+          </a>
+        }
+      </nav>
+
+      @if (r.status === 'failed') {
+        <div class="notice bad">
+          {{ r.error }}
+          <div class="row"><button type="button" class="small" (click)="f.retry()" [disabled]="f.isLocked()">Try again</button></div>
+        </div>
+      }
+      @for (w of r.warnings; track w) {
+        <div class="notice warn">{{ w }}</div>
+      }
+      @if (f.actionError(); as msg) {
+        <div class="notice bad">{{ msg }}</div>
+      }
+
+      @if (f.draft(); as d) {
+        @let needsScript = activeTab() === 'script' || activeTab() === 'visuals';
+        @if (needsScript && !r.script) {
+          <p class="muted">{{ f.isBusy() ? 'Waiting for the script…' : 'There is no script yet.' }}</p>
+        } @else {
+          @switch (activeTab()) {
+            @case ('script') {
+              <app-script-panel
+                [draft]="d"
+                [styles]="f.options()?.styles ?? []"
+                [lengths]="f.options()?.lengths ?? [15, 30, 45, 60]"
+                [locked]="f.isLocked()"
+                [canWriteScript]="!!f.options()?.capabilities?.llm"
+                (draftChange)="f.updateDraft($event)"
+                (newScript)="f.writeNewScript()"
+              />
+            }
+            @case ('voice') {
+              <app-voice-panel
+                [draft]="d"
+                [reel]="r"
+                [voices]="f.options()?.voices ?? []"
+                [locked]="f.isLocked()"
+                (draftChange)="f.updateDraft($event)"
+                (rerecord)="f.rerecordVoice()"
+              />
+            }
+            @case ('visuals') {
+              <app-footage-panel
+                [draft]="d"
+                [reel]="r"
+                [mediaBase]="f.mediaBase()"
+                [sourceLabel]="f.options()?.capabilities?.stock ?? ''"
+                [credits]="f.credits()"
+                [locked]="f.isLocked()"
+                (draftChange)="f.updateDraft($event)"
+                (newClip)="f.newClip($event)"
+                (upload)="upload($event)"
+              />
+            }
+            @case ('captions') {
+              <app-captions-panel [draft]="d" [locked]="f.isLocked()" (draftChange)="f.updateDraft($event)" />
+            }
+            @case ('render') {
+              <app-render-panel
+                [draft]="d"
+                [reel]="r"
+                [music]="f.options()?.music ?? []"
+                [locked]="f.isLocked()"
+                (draftChange)="f.updateDraft($event)"
+                (renderAgain)="f.renderAgain()"
+              />
+            }
+          }
+        }
+      }
+
+      <div class="savebar">
+        @if (f.isDirty()) {
+          <span class="muted small-text">Unsaved changes</span>
+          <button type="button" (click)="f.discard()" [disabled]="f.isLocked()">Discard</button>
+          @if (f.hasVideoEdits() && r.videoFile) {
+            <button type="button" (click)="f.save()" [disabled]="f.isLocked()">Save only</button>
+            <button type="button" class="primary" (click)="f.saveAndUpdate()" [disabled]="f.isLocked()">Save &amp; update video</button>
+          } @else {
+            <button type="button" class="primary" (click)="f.save()" [disabled]="f.isLocked()">Save</button>
+          }
+        } @else if (f.needsUpdate()) {
+          <span class="muted small-text">Saved edits aren't in the video yet</span>
+          <button type="button" class="primary" (click)="f.updateVideo()" [disabled]="f.isLocked()">Update video</button>
+        }
+        <span class="spacer"></span>
+        <button type="button" class="danger small" (click)="remove()" [disabled]="f.isLocked()">Delete reel</button>
+      </div>
+
+      <details class="input-box">
+        <summary class="muted small-text">Original input ({{ r.input.mode }}, {{ r.options.style }}, {{ r.options.lengthSec }} s)</summary>
+        <p>{{ r.input.text }}</p>
+      </details>
+    </section>
+  </div>
+} @else {
+  <p class="muted">Loading…</p>
+}

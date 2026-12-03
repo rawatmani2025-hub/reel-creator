@@ -1,0 +1,82 @@
+@let c = caps();
+
+<div class="card">
+  <div class="head">
+    <h2>Captions</h2>
+    <button type="button" class="small" (click)="resetToStyle()" [disabled]="locked() || isStyleDefault()">Reset to style</button>
+  </div>
+
+  <div class="layout">
+    <div class="controls">
+      <label class="check">
+        <input type="checkbox" [checked]="c.enabled" (change)="setEnabled($event)" [disabled]="locked()" />
+        Show captions
+      </label>
+
+      <fieldset [disabled]="locked() || !c.enabled">
+        <div class="field">
+          <span class="muted small-text">Position</span>
+          <div class="segmented">
+            @for (p of positions; track p.id) {
+              <button type="button" [class.on]="c.position === p.id" (click)="set('position', p.id)">{{ p.label }}</button>
+            }
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="muted small-text">Size</span>
+          <div class="segmented">
+            @for (s of sizes; track s.id) {
+              <button type="button" [class.on]="c.size === s.id" (click)="set('size', s.id)">{{ s.label }}</button>
+            }
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="muted small-text">Words on screen at once</span>
+          <div class="segmented">
+            @for (n of wordCounts; track n) {
+              <button type="button" [class.on]="c.wordsPerLine === n" (click)="set('wordsPerLine', n)">{{ n }}</button>
+            }
+          </div>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" [checked]="c.uppercase" (change)="setUppercase($event)" />
+          ALL CAPS
+        </label>
+
+        <div class="field">
+          <span class="muted small-text">Highlight colour (the word being spoken)</span>
+          <div class="colors">
+            @for (s of swatches; track s) {
+              <button
+                type="button"
+                class="swatch"
+                [class.on]="c.highlight === s"
+                [style.background]="s"
+                [attr.aria-label]="'Use ' + s"
+                (click)="set('highlight', s)"
+              ></button>
+            }
+            <input type="color" [value]="c.highlight" (input)="setColor($event)" title="Pick any colour" />
+          </div>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="preview" aria-hidden="true">
+      @if (c.enabled) {
+        <div class="line" [class]="'pos-' + c.position + ' size-' + c.size">
+          @for (w of preview(); track $index) {
+            <span [style.color]="w.active ? c.highlight : null">{{ w.text }}</span>
+          }
+        </div>
+      } @else {
+        <span class="off muted small-text">Captions off</span>
+      }
+    </div>
+  </div>
+
+  <p class="muted small-text">The words come from each scene's narration: edit them in the Script tab.</p>
+</div>

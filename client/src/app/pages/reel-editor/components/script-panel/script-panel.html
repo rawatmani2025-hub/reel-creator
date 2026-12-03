@@ -1,0 +1,76 @@
+@let d = draft();
+
+<div class="card">
+  <h2>Post details</h2>
+  <label class="field">
+    <span>Title</span>
+    <input type="text" maxlength="100" [value]="d.title" (input)="setText('title', $event)" [disabled]="locked()" />
+  </label>
+  <label class="field">
+    <span>Caption / description</span>
+    <textarea rows="3" maxlength="2200" [value]="d.description" (input)="setText('description', $event)" [disabled]="locked()"></textarea>
+  </label>
+  <label class="field">
+    <span>Hashtags</span>
+    <input type="text" [value]="d.hashtags" (input)="setText('hashtags', $event)" [disabled]="locked()" />
+  </label>
+</div>
+
+<div class="card">
+  <div class="head">
+    <h2>Scenes</h2>
+    <span class="muted small-text">≈ {{ estimate().toFixed(0) }} s of narration · target {{ d.options.lengthSec }} s</span>
+  </div>
+
+  @for (sc of d.scenes; track sc.key; let i = $index, first = $first, last = $last) {
+    <div class="scene">
+      <div class="num">{{ i + 1 }}</div>
+      <div class="body">
+        <textarea
+          rows="2"
+          maxlength="400"
+          placeholder="What the voice says in this scene…"
+          [value]="sc.narration"
+          (input)="setNarration(i, $event)"
+          [disabled]="locked()"
+        ></textarea>
+        <div class="tools">
+          <span class="muted small-text">{{ wordCount(sc.narration) }} words@if (sc.from === undefined) { · new}</span>
+          <span class="spacer"></span>
+          <button type="button" class="small" title="Move up" (click)="move(i, -1)" [disabled]="locked() || first">↑</button>
+          <button type="button" class="small" title="Move down" (click)="move(i, 1)" [disabled]="locked() || last">↓</button>
+          <button type="button" class="small" title="Add a scene below" (click)="addAfter(i)" [disabled]="locked() || d.scenes.length >= maxScenes">＋</button>
+          <button type="button" class="small danger" title="Delete scene" (click)="remove(i)" [disabled]="locked() || d.scenes.length <= 1">✕</button>
+        </div>
+      </div>
+    </div>
+  } @empty {
+    <p class="muted">No scenes.</p>
+  }
+</div>
+
+<div class="card">
+  <h2>Style</h2>
+  <div class="row">
+    <label class="field grow">
+      <span>Style (also sets the caption look)</span>
+      <select [value]="d.options.style" (change)="setStyle($event)" [disabled]="locked()">
+        @for (s of styles(); track s.id) {
+          <option [value]="s.id" [selected]="s.id === d.options.style">{{ s.label }}</option>
+        }
+      </select>
+    </label>
+    <div class="field">
+      <span class="muted small-text">Length for a new script</span>
+      <div class="segmented">
+        @for (l of lengths(); track l) {
+          <button type="button" [class.on]="d.options.lengthSec === l" (click)="setLength(l)" [disabled]="locked()">{{ l }}s</button>
+        }
+      </div>
+    </div>
+  </div>
+  <button type="button" (click)="confirmNewScript()" [disabled]="locked() || !canWriteScript()">↻ Write a new script</button>
+  @if (!canWriteScript()) {
+    <p class="muted small-text">Writing a new script needs the local AI model (Ollama).</p>
+  }
+</div>

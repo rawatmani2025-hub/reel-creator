@@ -1,0 +1,93 @@
+<h1>Create a reel</h1>
+<p class="lead">Type a topic, paste a script or write a prompt. You get a 9:16 video under 60 seconds with voiceover and captions.</p>
+
+@if (loadError(); as msg) {
+  <div class="notice bad">{{ msg }}</div>
+}
+
+<form class="layout" (ngSubmit)="submit()">
+  <section class="card">
+    <div class="segmented" role="tablist">
+      @for (m of modes; track m.id) {
+        <button type="button" [class.on]="mode() === m.id" (click)="mode.set(m.id)">{{ m.label }}</button>
+      }
+    </div>
+    <p class="muted small-text hint">{{ modeInfo().hint }}</p>
+
+    @if (needsLlm()) {
+      <div class="notice warn">
+        This mode needs the local AI model, which isn't running. Install <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a>,
+        then run <code>ollama pull {{ options()?.capabilities?.llmModel }}</code>. Until then, use <b>My script</b>.
+      </div>
+    }
+
+    <textarea
+      name="text"
+      [rows]="mode() === 'topic' ? 3 : 9"
+      [placeholder]="modeInfo().placeholder"
+      [ngModel]="text()"
+      (ngModelChange)="text.set($event)"
+      maxlength="5000"
+    ></textarea>
+    <div class="muted small-text count">{{ wordCount() }} words</div>
+  </section>
+
+  <section class="card settings">
+    <label class="field">
+      <span>Style</span>
+      <select name="style" [ngModel]="style()" (ngModelChange)="style.set($event)">
+        @for (s of options()?.styles ?? []; track s.id) {
+          <option [value]="s.id">{{ s.label }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="field">
+      <span class="muted small-text">Length</span>
+      <div class="segmented">
+        @for (l of options()?.lengths ?? [15, 30, 45, 60]; track l) {
+          <button type="button" [class.on]="lengthSec() === l" (click)="lengthSec.set(l)">{{ l }}s</button>
+        }
+      </div>
+    </div>
+
+    <label class="field">
+      <span>Voice</span>
+      <select name="voice" [ngModel]="voice()" (ngModelChange)="voice.set($event)">
+        @for (v of options()?.voices ?? []; track v.id) {
+          <option [value]="v.id">{{ v.label }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Background music</span>
+      <select name="music" [ngModel]="music()" (ngModelChange)="music.set($event)">
+        <option [ngValue]="null">None</option>
+        @for (m of options()?.music ?? []; track m.id) {
+          <option [ngValue]="m.id">{{ m.label }}</option>
+        }
+      </select>
+      @if (options() && !options()!.music.length) {
+        <small class="muted">Add .mp3 files to <code>server/assets/music</code> to choose music.</small>
+      }
+    </label>
+
+    @if (options(); as o) {
+      <div class="notice info">
+        Visuals: {{ o.capabilities.footageCount ? o.capabilities.footageCount + ' clip(s) from your footage folder first, then ' : '' }}{{ o.capabilities.stock }}.
+        @if (o.capabilities.stock === 'Openverse images') {
+          For real video, put clips in <code>server/assets/footage</code> (name them by what they show), or upload one per scene in the editor.
+        }
+      </div>
+    }
+
+    @if (error(); as msg) {
+      <div class="notice bad">{{ msg }}</div>
+    }
+
+    <button class="primary go" type="submit" [disabled]="!canSubmit()">
+      {{ submitting() ? 'Starting…' : 'Generate reel' }}
+    </button>
+  </section>
+</form>

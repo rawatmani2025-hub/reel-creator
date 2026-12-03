@@ -1,0 +1,50 @@
+@let d = draft();
+@let r = reel();
+
+<div class="card">
+  <h2>Music</h2>
+  <label class="field">
+    <span>Background track</span>
+    <select (change)="setMusic($event)" [disabled]="locked()">
+      <option value="" [selected]="!d.options.music">None</option>
+      @for (m of music(); track m.id) {
+        <option [value]="m.id" [selected]="m.id === d.options.music">{{ m.label }}</option>
+      }
+    </select>
+  </label>
+  @if (!music().length) {
+    <p class="muted small-text">Add royalty-free .mp3 files to <code>server/assets/music</code> to choose music here.</p>
+  }
+
+  <div class="field">
+    <span class="muted small-text">Music volume: {{ volumePct() }}% (it dips automatically while the voice speaks)</span>
+    <input
+      class="range"
+      type="range"
+      min="0"
+      max="100"
+      step="5"
+      [value]="volumePct()"
+      (input)="setVolume($event)"
+      [disabled]="locked() || !d.options.music"
+    />
+  </div>
+</div>
+
+<div class="card">
+  <h2>Output</h2>
+  <dl class="facts">
+    <dt>Format</dt>
+    <dd>MP4 (H.264 + AAC), 1080×1920, 30 fps</dd>
+    <dt>Length</dt>
+    <dd>{{ r.durationSec ? r.durationSec + ' s' : 'not rendered yet' }} · target {{ r.options.lengthSec }} s · max 59.5 s</dd>
+    @if (r.renderedAt) {
+      <dt>Rendered</dt>
+      <dd>{{ r.renderedAt | date: 'medium' }}</dd>
+    }
+  </dl>
+  <button type="button" (click)="renderAgain.emit()" [disabled]="locked() || !r.script || r.stages.voice.status !== 'done'">
+    🎬 Render again
+  </button>
+  <p class="muted small-text">Rebuilds the video from the current recordings, footage and captions.</p>
+</div>

@@ -1,0 +1,74 @@
+<div class="card">
+  <h2>Footage</h2>
+  <p class="muted small-text">
+    Each scene finds a visual from its search words ({{ sourceLabel() || 'automatic' }}). Change the words, ask for another, or upload your own.
+  </p>
+
+  @for (row of rows(); track row.draft.key; let i = $index) {
+    <div class="scene">
+      <div class="thumb">
+        @if (row.clip; as clip) {
+          @if (clip.kind === 'image' && clip.file) {
+            <img [src]="mediaBase() + clip.file" alt="" loading="lazy" />
+          } @else if (clip.kind === 'video' && clip.file) {
+            <video [src]="mediaBase() + clip.file + '#t=0.5'" muted preload="metadata" playsinline></video>
+          } @else {
+            <div class="gradient"></div>
+          }
+        } @else {
+          <div class="searching">🔍</div>
+        }
+        <span class="badge">{{ i + 1 }}</span>
+      </div>
+
+      <div class="body">
+        <p class="narration muted small-text">{{ row.draft.narration || '(no narration)' }}</p>
+        <label class="query">
+          <span class="muted small-text">Search words</span>
+          <input
+            type="text"
+            maxlength="80"
+            placeholder="e.g. city night traffic"
+            [value]="row.draft.visualQuery"
+            (input)="setQuery(i, $event)"
+            [disabled]="locked()"
+          />
+        </label>
+        <div class="tools">
+          <button type="button" class="small" (click)="newClip.emit(i)" [disabled]="locked() || !reel().videoFile" title="Find a different visual for this scene">
+            ↻ New clip
+          </button>
+          <button type="button" class="small" (click)="picker.click()" [disabled]="locked() || reel().stages.voice.status !== 'done'" title="Use your own video or image">
+            ⬆ Upload
+          </button>
+          <input #picker type="file" hidden [accept]="accept" (change)="pick(i, picker)" />
+          <button type="button" class="small" (click)="useBackground(i)" [disabled]="locked() || row.clip?.kind === 'none'" title="No footage: animated colour background">
+            Plain background
+          </button>
+        </div>
+        <div class="source small-text muted">
+          @if (row.willSearch) {
+            New visual will be found when you update the video.
+          } @else if (row.clip; as clip) {
+            {{ labels[clip.provider] }}@if (clip.provider === 'library') {: {{ clip.id }}}
+            @if (clip.author) {
+              · <a [href]="clip.pageUrl" target="_blank" rel="noopener">by {{ clip.author }}</a>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+@if (credits().length) {
+  <div class="card credits">
+    <h2>Image credits</h2>
+    <p class="muted small-text">These licenses require credit. "Copy caption" includes these lines; keep them in your post description.</p>
+    <ul class="small-text">
+      @for (c of credits(); track c) {
+        <li>{{ c }}</li>
+      }
+    </ul>
+  </div>
+}

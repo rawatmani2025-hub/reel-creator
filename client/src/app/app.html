@@ -1,0 +1,10 @@
+<header class="topbar">
+  <a routerLink="/" class="brand"><span class="logo">▶</span> Reel Creator</a>
+  <nav>
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">New reel</a>
+    <a routerLink="/reels" routerLinkActive="active">My reels</a>
+  </nav>
+</header>
+<main>
+  <router-outlet />
+</main>

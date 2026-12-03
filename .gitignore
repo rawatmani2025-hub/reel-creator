@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.angular/
+data/
+client/node_modules/
+server/.env
+server/node_modules/
+*.part
+*.tmp
+server/assets/music/*
+!server/assets/music/README.md
+server/assets/footage/*
+!server/assets/footage/README.md

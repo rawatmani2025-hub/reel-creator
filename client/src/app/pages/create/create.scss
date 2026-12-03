@@ -1,0 +1,26 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 1.25rem;
+  align-items: start;
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hint { margin: 0.6rem 0 0.9rem; }
+.count { text-align: right; margin-top: 0.3rem; }
+
+.settings .field > .segmented { display: flex; }
+.settings .segmented button { flex: 1; }
+.settings small { display: block; margin-top: 0.35rem; }
+
+.go { width: 100%; padding: 0.8rem; font-size: 1rem; }
+
+code {
+  font-size: 0.85em;
+  background: var(--panel-2);
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+}

@@ -1,0 +1,43 @@
+:host { display: block; }
+
+.card + .card { margin-top: 1rem; }
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.speed {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  input { flex: 1; accent-color: var(--accent); }
+}
+
+.rows {
+  margin: 0;
+  padding-left: 1.4rem;
+
+  li {
+    display: flex;
+    gap: 1rem;
+    padding: 0.4rem 0;
+    border-top: 1px solid var(--line);
+
+    &:first-child { border-top: none; }
+  }
+
+  .text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .len { flex: none; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .todo { color: var(--warn); }
+}
